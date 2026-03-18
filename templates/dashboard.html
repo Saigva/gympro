@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Особистий кабінет</h2>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white h-100 text-center p-3">
+            <h5><i class="fa-solid fa-clock"></i> Всього часу</h5>
+            <h2>{{ total_time }} хв</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white h-100 text-center p-3">
+            <h5><i class="fa-solid fa-stopwatch"></i> Сер. тривалість</h5>
+            <h2>{{ avg_time }} хв</h2>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 {{ 'border-success' if goal_met else 'border-warning' }}">
+            <div class="card-body">
+                <h5 class="card-title">Прогрес цього тижня</h5>
+                <div class="d-flex align-items-center mb-2">
+                    <h2 class="mb-0 me-3">{{ days_visited }} / {{ current_user.weekly_goal }} днів</h2>
+                    {% if goal_met %}
+                        <span class="badge bg-success fs-6"><i class="fa-solid fa-check"></i> Ціль виконано!</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark fs-6">Ще трохи!</span>
+                    {% endif %}
+                </div>
+                <form method="POST" class="d-flex align-items-center mt-3">
+                    <label class="me-2 small text-muted">Змінити ціль:</label>
+                    <input type="number" name="weekly_goal" class="form-control form-control-sm w-25 me-2" value="{{ current_user.weekly_goal }}" min="1" max="7">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Зберегти</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4 text-center">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="mb-3">Твій пропуск</h5>
+                <div id="qrcode" class="d-flex justify-content-center mb-3"></div>
+                <p class="text-muted small mb-0">Покажи код на рецепції</p>
+                <code class="text-secondary">{{ current_user.qr_token }}</code>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white fw-bold"><i class="fa-solid fa-list"></i> Історія відвідувань</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0 text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Дата</th>
+                            <th>Вхід</th>
+                            <th>Вихід</th>
+                            <th>Час</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for visit in visits %}
+                        <tr>
+                            <td>{{ visit.entry_time.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ visit.entry_time.strftime('%H:%M') }}</td>
+                            <td>
+                                {% if visit.exit_time %}
+                                    {{ visit.exit_time.strftime('%H:%M') }}
+                                {% else %}
+                                    <span class="badge bg-success">У залі</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ visit.duration if visit.duration else '-' }} хв</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4">Немає записів.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    new QRCode(document.getElementById("qrcode"), {
+        text: "{{ current_user.qr_token }}",
+        width: 180, height: 180,
+        colorDark : "#000000", colorLight : "#ffffff"
+    });
+</script>
+{% endblock %}

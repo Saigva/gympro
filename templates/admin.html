@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">Панель Адміністратора</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white text-center p-3 h-100">
+            <h5>Зараз у залі</h5>
+            <h1 class="display-4">{{ people_in_gym }}</h1>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white text-center p-3 h-100">
+            <h5>Відвідувань сьогодні</h5>
+            <h1 class="display-4">{{ today_visits }}</h1>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white text-center p-3 h-100">
+            <h5>Сер. час тренування</h5>
+            <h1 class="display-4">{{ avg_duration }} <small class="fs-4">хв</small></h1>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white fw-bold"><i class="fa-solid fa-qrcode"></i> Сканер</div>
+            <div class="card-body">
+                <form action="{{ url_for('scan') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Введіть токен клієнта:</label>
+                        <input type="text" name="qr_token" class="form-control form-control-lg text-center" placeholder="Токен..." required autofocus>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 btn-lg"><i class="fa-solid fa-right-to-bracket"></i> Вхід / Вихід</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-white fw-bold"><i class="fa-solid fa-calendar-week"></i> Відвідування по днях тижня</div>
+            <div class="card-body">
+                <canvas id="dowChart" height="100"></canvas>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header bg-white fw-bold"><i class="fa-solid fa-chart-line"></i> Популярний час (Навантаження)</div>
+            <div class="card-body">
+                <canvas id="hourChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Графік: Дні тижня
+    const ctxDow = document.getElementById('dowChart').getContext('2d');
+    new Chart(ctxDow, {
+        type: 'bar',
+        data: {
+            labels: ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'НД'],
+            datasets: [{
+                label: 'Кількість відвідувань',
+                data: {{ dow_counts | tojson }},
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+
+    // Графік: Години
+    const ctxHour = document.getElementById('hourChart').getContext('2d');
+    const hours = Array.from({length: 24}, (_, i) => `${i}:00`);
+    new Chart(ctxHour, {
+        type: 'line',
+        data: {
+            labels: hours,
+            datasets: [{
+                label: 'Активність по годинах',
+                data: {{ hour_counts | tojson }},
+                borderColor: 'rgba(255, 99, 132, 1)',
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+</script>
+{% endblock %}

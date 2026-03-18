@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-4">
+        <h3 class="text-center">{{ 'Реєстрація' if action == 'Register' else 'Вхід' }}</h3>
+        <form method="POST">
+            <div class="mb-3">
+                <label>Ім'я користувача</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label>Пароль</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+            {% if action == 'Register' %}
+            <div class="mb-3 form-check">
+                <input type="checkbox" name="is_admin" class="form-check-input" id="adminCheck">
+                <label class="form-check-label" for="adminCheck">Створити як Адміністратора (для тесту)</label>
+            </div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary w-100">{{ 'Зареєструватись' if action == 'Register' else 'Увійти' }}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
